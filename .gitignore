@@ -1,0 +1,102 @@
+# --------------------------------------
+# LOGS
+# --------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# --------------------------------------
+# ENVIRONMENT VARIABLES
+# --------------------------------------
+.env
+.env.*
+
+
+# --------------------------------------
+# NODE
+# --------------------------------------
+node_modules/
+package-lock.json
+
+
+# --------------------------------------
+# DIST / BUILD
+# --------------------------------------
+dist/
+build/
+tsconfig.build.json
+.tmp/
+
+
+# --------------------------------------
+# PRISMA
+# --------------------------------------
+# Prisma generated client (safe to regenerate)
+prisma/generated/
+# Optional sqlite files (if ever used)
+*.db
+*.db-journal
+
+
+# --------------------------------------
+# TYPESCRIPT
+# --------------------------------------
+typings/
+*.tsbuildinfo
+
+
+# --------------------------------------
+# GENERATED SOURCE MAPS
+# --------------------------------------
+src/**/*.js
+src/**/*.js.map
+test/**/*.js
+test/**/*.js.map
+
+
+# --------------------------------------
+# TEST COVERAGE
+# --------------------------------------
+coverage/
+!test/preprocessor.js
+
+
+# --------------------------------------
+# GIT / OS / EDITOR NOISE
+# --------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+.awcache
+.npm/
+.yarn/
+.pnp.*
+.pnp.js
+
+
+# --------------------------------------
+# DOCKER
+# --------------------------------------
+# Docker junk files
+docker/*.pid
+docker/*.log
+
+
+# --------------------------------------
+# UTILITIES / EXPORTS
+# --------------------------------------
+mydb.sql
+src/api/schema.gql
+
+
+# --------------------------------------
+# PUBLIC ASSETS (if generated)
+# --------------------------------------
+!src/public/**/*

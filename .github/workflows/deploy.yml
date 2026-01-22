@@ -1,0 +1,83 @@
+name: Deploy Cuota API
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies (CI)
+        run: npm install
+
+      # 🔥 Aumentar memoria disponible para Node
+      - name: Increase Node memory for build
+        run: echo "export NODE_OPTIONS=--max_old_space_size=4096" >> $GITHUB_ENV
+
+      - name: Build project (CI)
+        run: npm run build
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Deploy to EC2 via SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          HOST: ${{ secrets.HOST }}
+        run: |
+          set -e
+
+          echo "🔑 Preparing SSH key..."
+          echo "$SSH_PRIVATE_KEY" > private_key
+          chmod 600 private_key
+
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then 
+            TARGET_PATH="/var/www/ivoo-be"
+            PM2_PROCESS="ivoo-api-dev"
+            GIT_BRANCH="main"
+          fi
+
+          echo "🚀 Deploying to $HOST:$TARGET_PATH (branch: $GIT_BRANCH)"
+
+          ssh -i private_key -o StrictHostKeyChecking=no $SSH_USER@$HOST "
+            set -e
+            export NVM_DIR=\$HOME/.nvm;
+            [ -s \"\$NVM_DIR/nvm.sh\" ] && . \"\$NVM_DIR/nvm.sh\";
+
+            echo '📍 Moving into project directory...';
+            cd $TARGET_PATH || { echo '❌ Directory not found: $TARGET_PATH'; exit 1; }
+
+            echo '➡ Pulling latest code...';
+            git fetch origin $GIT_BRANCH
+            git reset --hard origin/$GIT_BRANCH
+
+            echo '📦 Installing dependencies...';
+            npm install
+
+            echo '🔧 Generating Prisma client...';
+            npx prisma generate
+
+            echo '🧱 Applying Prisma migrations...';
+            npx prisma migrate deploy
+
+            # ⬇ Aumentar memoria también en EC2
+            export NODE_OPTIONS=--max_old_space_size=4096
+
+            echo '🔨 Building backend...';
+            npm run build
+
+            echo '♻ Restarting PM2: $PM2_PROCESS';
+            pm2 restart $PM2_PROCESS || pm2 start dist/src/index.js --name $PM2_PROCESS
+          "

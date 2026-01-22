@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "ScreenName" ADD VALUE 'CREDIT_SCORES';

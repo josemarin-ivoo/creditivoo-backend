@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "StoreBankInfo" ALTER COLUMN "id" SET DEFAULT 1,
+ALTER COLUMN "id" DROP DEFAULT;
+DROP SEQUENCE "StoreBankInfo_id_seq";

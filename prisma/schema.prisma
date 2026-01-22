@@ -1,0 +1,1953 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                   Int                   @id @default(autoincrement())
+  name                 String                @unique
+  slug                 String                @unique
+  description          String?
+  address              String?
+  latitude             Decimal?
+  longitude            Decimal?
+  isDeleted            Boolean?              @default(false)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  users                User[]
+  brands               Brand[]
+  termsAndConditions   TermsAndConditions[]
+  devices              Device[]
+  purchases            Purchase[]
+  exchangeRates        ExchangeRate[]
+  payments             Payment[]
+  storeBankInfo        StoreBankInfo[]
+  banks                Bank[]
+  uploads              Upload[]
+  financingTypes       FinancingType[]
+  financingCategories  FinancingCategory[]
+  mobilePayments       MobilePayment[]
+  inventory            Inventory[]
+  paymentMethods       PaymentMethodTenant[]
+  paymentReferences    PaymentReference[]
+  paymentOwnerFields   PaymentOwnerField[]
+  paymentOwnerData     PaymentOwnerData[]
+  paymentConfirmations PaymentConfirmation[]
+  paymentOrders        PaymentOrder[]
+  customRoles          CustomRole[]
+  branches             Branch[]
+  categories           Category[]
+  files                FileUpload[]
+  registeredDevices    RegisteredDevice[]
+  products             Product[]
+  productUnits         ProductUnits[]
+  ProductDeviceImport  ProductDeviceImport[]
+  subCategories        SubCategory[]
+  stores               Store[]
+  partialPayments      PartialPayment[]
+  tenantConfig         TenantConfig?
+  bankIntegrationData  BankIntegrationData?
+  kycVerifications     KycVerification[]
+  creditConfig         CreditConfig?         @relation(fields: [creditConfigId], references: [id])
+  creditTransactions   CreditTransaction[]
+  userScores           UserScore[]
+  userFcmTokens        UserFcmToken[]
+  penaltyConfig        PenaltyConfig?
+  penaltyRules         PenaltyRule[]
+  penaltyApplications  PenaltyApplication[]
+  pointConfig          PointConfig?          @relation(fields: [pointConfigId], references: [id])
+  pointTransactions    PointTransaction[]
+  pointRewards         PointReward[]
+  userAchievements     UserAchievement[]
+  creditConfigId       Int?
+  pointConfigId        Int?
+}
+
+model TenantConfig {
+  id           Int      @id @default(autoincrement())
+  tenantId     Int      @unique
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  canSale      Boolean? @default(false)
+  onlyLicences Boolean? @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BankIntegrationData {
+  id           Int      @id @default(autoincrement())
+  tenantId     Int      @unique
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  bankToken    String?
+  bankTokenUri String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Branch {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  isDeleted   Boolean? @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenantId    Int
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  users                User[]
+  brands               Brand[]
+  devices              Device[]
+  products             Product[]
+  productUnits         ProductUnits[]
+  purchases            Purchase[]
+  payments             Payment[]
+  inventory            Inventory[]
+  categories           Category[]
+  subCategories        SubCategory[]
+  customRoles          CustomRole[]
+  registeredDevices    RegisteredDevice[]
+  financingTypes       FinancingType[]
+  financingCategories  FinancingCategory[]
+  paymentMethods       PaymentMethodTenant[]
+  paymentReferences    PaymentReference[]
+  paymentOwnerFields   PaymentOwnerField[]
+  mobilePayments       MobilePayment[]
+  productDeviceImports ProductDeviceImport[]
+  paymentOwnerData     PaymentOwnerData[]
+  paymentConfirmations PaymentConfirmation[]
+  files                FileUpload[]
+  termsAndConditions   TermsAndConditions[]
+  banks                Bank[]
+  storeBankInfo        StoreBankInfo[]
+  exchangeRates        ExchangeRate[]
+  uploads              Upload[]
+  kycVerifications     KycVerification[]
+  creditTransactions   CreditTransaction[]
+  userScores           UserScore[]
+  userFcmTokens        UserFcmToken[]
+  penaltyRules         PenaltyRule[]
+  penaltyApplications  PenaltyApplication[]
+  pointTransactions    PointTransaction[]
+  paymentOrders        PaymentOrder[]
+}
+
+model User {
+  id     Int        @id @default(autoincrement())
+  email  String     @unique // Only required field for partial registration
+  status UserStatus @default(DRAFT) // DRAFT or REGISTERED
+
+  // Optional fields for partial registration
+  name                     String?
+  lastname                 String?
+  phone                    String?
+  secondaryPhone           String?
+  isPhoneVerified          Boolean   @default(false)
+  isSecondaryPhoneVerified Boolean   @default(false)
+  phoneVerifiedAt          DateTime?
+
+  // Email verification
+  isEmailVerified Boolean   @default(false)
+  emailVerifiedAt DateTime?
+
+  alreadyGotCredit Boolean @default(false)
+
+  address              String?
+  password             String?
+  contractNumber       String?
+  username             String?               @unique
+  dob                  DateTime?
+  document             String?
+  gender               String? // User gender
+  profession           String? // User profession
+  enableFaceIdCheck    Boolean               @default(false)
+  enableBiometricCheck Boolean               @default(false)
+  isFirstLogin         Boolean               @default(false)
+  isPlusUser           Boolean               @default(false)
+  roleId               Int?
+  isDeleted            Boolean?              @default(false)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  purchases            Purchase[]
+  sellerPurchases      Purchase[]            @relation("SellerPurchases")
+  uploads              Upload[]
+  role                 Role?                 @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  devices              UserDevice[]
+  tenant               Tenant?               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId             Int?
+  exchangeRates        ExchangeRate[]
+  productDeviceImports ProductDeviceImport[]
+
+  customRoleId Int?
+  customRole   CustomRole? @relation(fields: [customRoleId], references: [id], onDelete: SetNull)
+
+  payments        Payment[] @relation(name: "PaymentToUser")
+  updatedPayments Payment[] @relation(name: "UpdatedByUser")
+
+  registeredDevices RegisteredDevice[]
+
+  isBranchUser         Boolean?              @default(false)
+  isBranchManager      Boolean?              @default(false)
+  branchs              Branch[]
+  partialPayments      PartialPayment[]
+  registeredDeviceLogs RegisteredDeviceLog[]
+  deviceLogs           DeviceLog[]
+  kycVerification      KycVerification?
+  creditTransactions   CreditTransaction[]
+  userScores           UserScore[]
+  fcmTokens            UserFcmToken[]
+  notifications        Notification[]
+  otpVerification      OtpVerification?
+
+  // Credit information (denormalized for quick access)
+  hasActiveCredit         Boolean       @default(false) // Quick flag to check if user has active credit
+  creditLimit             Decimal?      @default(0.00) // Total credit limit assigned
+  creditUsed              Decimal?      @default(0.00) // Amount of credit currently used
+  creditAvailable         Decimal?      @default(0.00) // Available credit (limit - used)
+  creditStatus            CreditStatus? // Current credit status
+  lastCreditTransactionAt DateTime? // Last time a credit transaction occurred
+
+  // Score information
+  currentScore   Int? // Last score received from client (1-1000)
+  scoreUpdatedAt DateTime? // Date when score was last updated
+
+  // Points/Experience fields (denormalized for quick access)
+  totalPoints        Int       @default(0) // Total puntos acumulados (histórico)
+  currentPoints      Int       @default(0) // Puntos disponibles actuales
+  experienceLevel    Int       @default(1) // Nivel actual del usuario
+  experiencePoints   Int       @default(0) // Puntos de experiencia (puede ser diferente de puntos canjeables)
+  lastPointsEarnedAt DateTime? // Última vez que ganó puntos
+
+  // Profile picture
+  profilePictureUrl       String? // URL de la foto de perfil en S3
+  profilePictureS3Key     String? // S3 key de la foto de perfil
+  profilePictureUpdatedAt DateTime? // Fecha de última actualización de foto de perfil
+
+  // FCM Token
+  fcmToken String? // Firebase Cloud Messaging token for push notifications
+
+  // Relations
+  pointTransactions PointTransaction[]
+  pointRewards      PointReward[]
+  userAchievements  UserAchievement[]
+  paymentOrders     PaymentOrder[]
+
+  @@index([status])
+  @@index([email])
+  @@index([hasActiveCredit])
+  @@index([creditStatus])
+  @@index([currentPoints])
+  @@index([experienceLevel])
+}
+
+model Upload {
+  id           Int                @id @default(autoincrement())
+  userId       Int?
+  filename     String
+  path         String
+  url          String
+  mimetype     String
+  size         Int
+  metadata     Json?
+  resourceType UploadResourceType
+  resourceId   Int?
+  uploadedAt   DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  isPublic     Boolean            @default(false)
+  user         User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant       Tenant?            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId     Int?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model Brand {
+  id            Int           @id @default(autoincrement())
+  name          String
+  description   String
+  isActive      Boolean       @default(true)
+  isDeleted     Boolean?      @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  devices       Device[]
+  products      Product[]
+  tenant        Tenant?       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId      Int?
+  category      Category[]
+  subCategories SubCategory[]
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model ProductUnits {
+  id              Int             @id @default(autoincrement())
+  productId       Int
+  productPriceId  Int?
+  inventoryId     Int?
+  isDeleted       Boolean?        @default(false)
+  tenantId        Int?
+  metadata        Json?
+  financingTypeId Int?
+  financingType   FinancingType?  @relation(fields: [financingTypeId], references: [id], onDelete: Cascade)
+  status          InventoryStatus @default(IN_STOCK)
+  availability    Status          @default(AVAILABLE)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  product         Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productPrice    ProductPrice?   @relation(fields: [productPriceId], references: [id], onDelete: Cascade)
+  tenant          Tenant?         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  inventory       Inventory?      @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  branchId        Int?
+  branch          Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  purchaseId      Int?
+  purchase        Purchase?       @relation(fields: [purchaseId], references: [id])
+}
+
+model Device {
+  id                    Int                  @id @default(autoincrement())
+  name                  String
+  description           String?
+  modelNumber           String?
+  price                 Decimal              @default(0.00)
+  ram                   String
+  color                 String
+  isImported            Boolean?             @default(false)
+  brandId               Int
+  categoryId            Int?
+  status                DeviceStatus
+  uniqueImportId        String?
+  secondaryImportId     String?
+  isDeleted             Boolean?             @default(false)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  brand                 Brand                @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  category              Category?            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  purchases             Purchase[]
+  users                 UserDevice[]
+  tenant                Tenant?              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId              Int?
+  devicePrices          DevicePrice[]
+  inventory             Inventory[]
+  productDeviceImport   ProductDeviceImport? @relation(fields: [productDeviceImportId], references: [id])
+  productDeviceImportId Int?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model RegisteredDevice {
+  id Int @id @default(autoincrement())
+
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  metadata   Json?
+  deviceInfo Json?
+  location   Json?
+  imeiSource String?
+
+  randomId           String?
+  androidId          String?
+  brand              String?
+  model              String?
+  version            String?
+  fcmToken           String?
+  isDeviceOwner      Boolean @default(false)
+  appVersion         String?
+  registrationToken  String?
+  token              String?
+  imei               String?
+  unlockCode         String?
+  adminRemoveLockPin String?
+  currentState       String?
+
+  currentDeviceStatus String?
+
+  frpEnabled Boolean? @default(false)
+  frpEmails  String?
+
+  lastConnectedAt DateTime?
+  lastHeartbeat   DateTime?
+  status          DeviceRegisteredStatus @default(UNREGISTERED)
+
+  purchaseId Int?
+  purchase   Purchase? @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  isDeleted  Boolean?  @default(false)
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  registeredDeviceLogs RegisteredDeviceLog[]
+  deviceLogs           DeviceLog[]
+
+  lockableRegisteredDevice LockeableRegisteredDevice[]
+  fcmTokens                UserFcmToken[]
+}
+
+model LockeableRegisteredDevice {
+  id                 Int              @id @default(autoincrement())
+  registeredDeviceId Int
+  lockDate           DateTime         @default(now())
+  registeredDevice   RegisteredDevice @relation(fields: [registeredDeviceId], references: [id], onDelete: Cascade)
+}
+
+model DevicePrice {
+  id          Int        @id @default(autoincrement())
+  deviceId    Int
+  price       Decimal
+  description String
+  isActive    Boolean    @default(true)
+  isDeleted   Boolean?   @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  device      Device     @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  purchases   Purchase[]
+}
+
+model FinancingCategory {
+  id             Int             @id @default(autoincrement())
+  name           String
+  description    String?
+  isActive       Boolean         @default(true)
+  isDeleted      Boolean?        @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  tenant         Tenant?         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId       Int?
+  financingTypes FinancingType[]
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+}
+
+model FinancingType {
+  id                  Int                @id @default(autoincrement())
+  name                String
+  paymentCount        Int
+  interestRate        Decimal
+  additionalCost      Decimal?           @default(0.00)
+  initialPayment      Decimal
+  isBusinessDays      Boolean
+  daysBetweenPayments Int
+  isActive            Boolean            @default(true)
+  payAllAtOnce        Boolean            @default(false)
+  isCustom            Boolean?           @default(false)
+  sellerId            Int? // Reference to seller, but not a foreign key (stored for historical/denormalized data)
+  sellerName          String?
+  sellerLastName      String?
+  initialAmount       Decimal?
+  totalAmount         Decimal?
+  points              Int?               @default(0) // Points awarded when selecting this financing type
+  isDeleted           Boolean?           @default(false)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  purchases           Purchase[]
+  tenant              Tenant?            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId            Int?
+  productUnits        ProductUnits[]
+  financingCategory   FinancingCategory? @relation(fields: [financingCategoryId], references: [id], onDelete: SetNull)
+  financingCategoryId Int?
+
+  branchId   Int?
+  branch     Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  planGroups PlanGroup[]
+}
+
+model PlanGroup {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  isPlusPlan  Boolean? @default(false)
+  isDeleted   Boolean? @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  financingTypes FinancingType[]
+}
+
+model RegisteredDeviceLog {
+  id                 Int                    @id @default(autoincrement())
+  registeredDeviceId Int
+  registeredDevice   RegisteredDevice       @relation(fields: [registeredDeviceId], references: [id], onDelete: Cascade)
+  status             DeviceRegisteredStatus
+  message            String?
+  metadata           Json?
+  userId             Int?
+  user               User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+}
+
+model DeviceLog {
+  id                 Int                     @id @default(autoincrement())
+  registeredDeviceId Int
+  registeredDevice   RegisteredDevice        @relation(fields: [registeredDeviceId], references: [id], onDelete: Cascade)
+  status             DeviceRegisteredStatus?
+  message            String?
+  metadata           Json?
+  userId             Int?
+  user               User?                   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+}
+
+model Role {
+  id        Int      @id @default(autoincrement())
+  name      RoleName @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+}
+
+model CustomRole {
+  id          Int     @id @default(autoincrement())
+  name        String // Nombre del rol personalizado, ej: "Editor de Contenido Avanzado"
+  description String? // Descripción opcional del rol
+
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  accessControls AccessControl[]
+  users          User[] // Usuarios que tienen este CustomRole
+
+  isDeleted Boolean? @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model AccessControl {
+  id         Int        @id @default(autoincrement())
+  screenName ScreenName
+  actions    String[]   @default([]) // Array of actions: ["view", "create", "edit", "delete"]
+
+  customRoleId Int
+  customRole   CustomRole @relation(fields: [customRoleId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([customRoleId, screenName])
+  @@index([customRoleId])
+}
+
+enum DeviceRegisteredStatus {
+  ACTIVE
+  INACTIVE
+  LOCKED
+  UNREGISTERED
+  DEPROVISIONED_BY_ADMIN
+  COMPLETED
+}
+
+enum ScreenName {
+  HOME
+  TENANTS
+  ADD_TENANT
+  LICENSES
+  ADD_LICENSE
+  TENANT_LICENSE
+  ADD_TENANT_LICENSE
+  BRANDS
+  ADD_BRAND
+  DEVICES
+  ADD_DEVICE
+  INVENTORY
+  ADD_INVENTORY
+  PURCHASE
+  ADD_PURCHASE
+  PAYMENT_METHODS
+  ADD_PAYMENT_METHOD
+  PAYMENTS
+  FINANCING
+  ADD_FINANCING
+  EXCHANGE_RATE
+  CLIENTS
+  USERS
+  ADD_ADMIN
+  ROLES
+  ADD_ROLE
+  BRANCHES
+  ADD_BRANCH
+  EDIT_BRANCH
+  CATEGORIES
+  ADD_CATEGORY
+  EDIT_CATEGORY
+  TERMS_AND_CONDITIONS
+  ADD_TERMS_AND_CONDITIONS
+  EDIT_TERMS_AND_CONDITIONS
+  REGISTERED_DEVICES
+  ADD_REGISTERED_DEVICE
+  EDIT_REGISTERED_DEVICE
+  PRODUCTS
+  ADD_PRODUCT
+  EDIT_PRODUCT
+  SUB_CATEGORIES
+  ADD_SUB_CATEGORY
+  EDIT_SUB_CATEGORY
+  STORES
+  PURCHASE_SIMULATION
+  CREDIT_SCORES
+  PLAN_GROUP
+  ADD_PLAN_GROUP
+  EDIT_PLAN_GROUP
+}
+
+model Purchase {
+  id                    Int            @id @default(autoincrement())
+  userId                Int
+  sellerId              Int?
+  financingTypeId       Int?
+  totalAmount           Decimal
+  initialPayment        Decimal?
+  installmentAmount     Decimal?
+  invoiceNumber         String?
+  daysBetweenPayments   Int?
+  isForPlanSubscription Boolean?       @default(false)
+  status                PurchaseStatus
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  productUnitId         Int?           @unique
+  payments              Payment[]
+  financingType         FinancingType? @relation(fields: [financingTypeId], references: [id], onDelete: Cascade)
+  tenant                Tenant?        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId              Int?
+
+  partialPayments    PartialPayment[]
+  creditTransactions CreditTransaction[]
+  pointTransactions  PointTransaction[]
+
+  branch            Branch?            @relation(fields: [branchId], references: [id])
+  branchId          Int?
+  productUnits      ProductUnits[]
+  device            Device?            @relation(fields: [deviceId], references: [id])
+  deviceId          Int?
+  registeredDevices RegisteredDevice[]
+  devicePrice       DevicePrice?       @relation(fields: [devicePriceId], references: [id])
+  devicePriceId     Int?
+  store             Store?             @relation(fields: [storeId], references: [id])
+  storeId           Int?
+  product           Product?           @relation(fields: [productId], references: [id])
+  productId         Int?
+
+  productPrice   ProductPrice? @relation(fields: [productPriceId], references: [id])
+  productPriceId Int?
+
+  termsAndConditions   TermsAndConditions? @relation(fields: [termsAndConditionsId], references: [id])
+  termsAndConditionsId Int?
+
+  paymentConfirmations PaymentConfirmation[]
+  paymentOrders        PaymentOrder[]
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seller               User?                 @relation("SellerPurchases", fields: [sellerId], references: [id], onDelete: SetNull)
+}
+
+// TO DELETE
+model UserDevice {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  deviceId      Int
+  uniqueAndroId String   @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  device        Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id               Int           @id @default(autoincrement())
+  purchaseId       Int
+  userId           Int
+  amount           Decimal
+  penaltyAmount    Decimal?
+  isInitialPayment Boolean?      @default(false)
+  paymentDate      DateTime
+  method           PaymentMethod
+  status           PaymentStatus
+  paidAt           DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  updatedById   Int?
+  updatedByDate DateTime?
+
+  // Relations
+  user               User              @relation(name: "PaymentToUser", fields: [userId], references: [id], onDelete: Cascade)
+  updatedBy          User?             @relation(name: "UpdatedByUser", fields: [updatedById], references: [id], onDelete: SetNull)
+  purchase           Purchase          @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  tenant             Tenant?           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId           Int?
+  paymentReference   PaymentReference? @relation(fields: [paymentReferenceId], references: [id])
+  paymentReferenceId Int?
+
+  mobilePayments        PaymentMobilePayment[]
+  PaymentMethodTenant   PaymentMethodTenant?   @relation(fields: [paymentMethodTenantId], references: [id])
+  paymentMethodTenantId Int?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  paymentOrderId Int?
+  paymentOrder   PaymentOrder? @relation(fields: [paymentOrderId], references: [id], onDelete: SetNull)
+
+  hasPartialPayments   Boolean?              @default(false)
+  partialPayments      PartialPayment[]
+  creditTransactions   CreditTransaction[]
+  penaltyApplications  PenaltyApplication[]
+  paymentConfirmations PaymentConfirmation[]
+  pointTransactions    PointTransaction[]
+}
+
+model PartialPayment {
+  id                    Int       @id @default(autoincrement())
+  paymentId             Int?
+  paymentReferenceId    Int?
+  paymentMethodTenantId Int?
+  amount                Decimal
+  isDeleted             Boolean?  @default(false)
+  userId                Int?
+  purchaseId            Int?
+  tenantId              Int?
+  paymentDate           DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  payment             Payment?             @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  paymentReference    PaymentReference?    @relation(fields: [paymentReferenceId], references: [id], onDelete: SetNull)
+  paymentMethodTenant PaymentMethodTenant? @relation(fields: [paymentMethodTenantId], references: [id], onDelete: SetNull)
+  user                User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  purchase            Purchase?            @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  tenant              Tenant?              @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+}
+
+model Inventory {
+  id           Int             @id @default(autoincrement())
+  deviceId     Int?
+  productId    Int?
+  status       InventoryStatus @default(IN_STOCK)
+  availability Status          @default(AVAILABLE)
+  quantity     Int             @default(0)
+  unitCost     Decimal?        @default(0.00)
+  metadata     Json?
+  isDeleted    Boolean?        @default(false)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  device       Device?         @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  tenant       Tenant?         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId     Int?
+  productUnits ProductUnits[]
+  product      Product?        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  isImported   Boolean?        @default(false)
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model MobilePayment {
+  id             Int                    @id @default(autoincrement())
+  phone          String
+  bank           String
+  reference      String
+  paymentDate    DateTime
+  status         MobilePaymentStatus
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  amountInBs     Decimal
+  exchangeRateBs Decimal?
+  payments       PaymentMobilePayment[]
+  tenant         Tenant?                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId       Int?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model PaymentMobilePayment {
+  id              Int           @id @default(autoincrement())
+  paymentId       Int
+  mobilePaymentId Int
+  payment         Payment       @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  mobilePayment   MobilePayment @relation(fields: [mobilePaymentId], references: [id], onDelete: Cascade)
+
+  @@unique([paymentId, mobilePaymentId])
+}
+
+// TO DELETE
+model Category {
+  id            Int           @id @default(autoincrement())
+  name          String
+  description   String?
+  isDeleted     Boolean?      @default(false)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  tenantId      Int?
+  tenant        Tenant?       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  products      Product[]
+  brands        Brand[]
+  devices       Device[]
+  subCategories SubCategory[]
+  imageUrl      String?
+  imagePath     String?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+// TO DELETE
+model SubCategory {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  htmlText    String?
+  metadata    Json?
+  isDeleted   Boolean?  @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  tenantId    Int?
+  tenant      Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  brands      Brand[]
+  imageUrl    String?
+  imagePath   String?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+// TO DELETE
+model Store {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  isDeleted   Boolean? @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  purchases         Purchase[]
+  paymentReferences PaymentReference[]
+}
+
+// TO DELETE
+model Product {
+  id                    Int                  @id @default(autoincrement())
+  name                  String
+  description           String?
+  isActive              Boolean?             @default(true)
+  isDeleted             Boolean?             @default(false)
+  haveUnits             Boolean?             @default(true)
+  isImported            Boolean?             @default(false)
+  uniqueImportId        String?
+  secondaryImportId     String?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  tenantId              Int?
+  categoryId            Int?
+  brandId               Int?
+  tenant                Tenant?              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  category              Category?            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  productPrices         ProductPrice[]
+  purchases             Purchase[]
+  productUnits          ProductUnits[]
+  brand                 Brand?               @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  inventory             Inventory[]
+  productDeviceImport   ProductDeviceImport? @relation(fields: [productDeviceImportId], references: [id])
+  productDeviceImportId Int?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+// TO DELETE
+model ProductDeviceImport {
+  id Int @id @default(autoincrement())
+
+  userId    Int?
+  tenantId  Int?
+  fileName  String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+  devices   Device[]
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  tenant    Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+// TO DELETE
+model ProductPrice {
+  id           Int            @id @default(autoincrement())
+  productId    Int
+  price        Decimal
+  description  String?
+  isActive     Boolean        @default(true)
+  isDeleted    Boolean?       @default(false)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  product      Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productUnits ProductUnits[]
+  purchases    Purchase[]
+}
+
+model ExchangeRate {
+  id        Int        @id @default(autoincrement())
+  currency  Currency
+  source    RateSource
+  rate      Decimal
+  tenant    Tenant?    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId  Int?
+  userId    Int?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  updatedAt DateTime   @updatedAt
+  createdAt DateTime   @default(now())
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model StoreBankInfo {
+  id          Int     @id @default(1)
+  phoneNumber String
+  rif         String
+  bankId      Int     @unique
+  bank        Bank    @relation(fields: [bankId], references: [id])
+  tenant      Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId    Int?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model Bank {
+  id            Int            @id @default(autoincrement())
+  label         String
+  value         String         @unique
+  storeBankInfo StoreBankInfo?
+  tenant        Tenant?        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId      Int?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+enum InventoryStatus {
+  IN_STOCK
+  SOLD
+  RESERVED
+  MAINTENANCE
+}
+
+enum Status {
+  AVAILABLE
+  NOT_AVAILABLE
+  PENDING
+}
+
+enum RoleName {
+  SUPER_ADMIN
+  ADMIN
+  SALES
+  CUSTOMER
+}
+
+enum DeviceStatus {
+  AVAILABLE
+  DISCONTINUED
+}
+
+enum PurchaseStatus {
+  DRAFT
+  IN_REVIEW_BY_CLIENT
+  PENDING_INVOICE
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  NOT_SELECTED
+  MOBILE_PAYMENT
+  BANK_TRANSFER
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  SCHEDULED
+  PENDING_CONFIRMATION
+  PASS_DUE
+}
+
+enum MobilePaymentStatus {
+  FAILED
+  PENDING
+  COMPLETED
+}
+
+enum PaymentMethodType {
+  CASH
+  MOBILE
+  BANK
+  CUSTOM_FIELD
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+
+enum Currency {
+  USD
+  VES
+  EUR
+}
+
+enum RateSource {
+  BCV
+  MONITOR
+}
+
+enum LicenseStatus {
+  ACTIVE
+  CONSUMED
+  EXPIRED
+  CANCELLED
+}
+
+enum LicenseType {
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum UploadResourceType {
+  PRODUCT
+  CATEGORY
+  BRAND
+  SUB_CATEGORY
+  USER
+  USER_DOCUMENT
+}
+
+enum ProductType {
+  DEVICE
+  PRODUCT
+  DEVICE_AND_PRODUCT
+}
+
+model PaymentMethodTenant {
+  id              Int      @id @default(autoincrement())
+  name            String
+  description     String?
+  reference       String?  @db.VarChar(1000)
+  isActive        Boolean  @default(true)
+  defaultCurrency Currency @default(USD)
+
+  allowSwapCurrency Boolean           @default(false)
+  showRate          Boolean           @default(false)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  type              PaymentMethodType @default(CUSTOM_FIELD)
+  isDefault         Boolean           @default(false)
+  isDeleted         Boolean?          @default(false)
+
+  showCustomMessage  Boolean?            @default(false)
+  customMessage      String?
+  customMessageColor String?
+  tenant             Tenant?             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId           Int?
+  payments           Payment[]
+  partialPayments    PartialPayment[]
+  paymentReferences  PaymentReference[]
+  paymentOwnerFields PaymentOwnerField[]
+  paymentOwnerData   PaymentOwnerData[]
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model PaymentReference {
+  id                    Int                  @id @default(autoincrement())
+  data                  String?
+  paymentData           Json?
+  isActive              Boolean              @default(true)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  tenant                Tenant?              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId              Int?
+  storeId               Int?
+  store                 Store?               @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  paymentMethodTenant   PaymentMethodTenant? @relation(fields: [paymentMethodTenantId], references: [id])
+  paymentMethodTenantId Int?
+  payments              Payment[]
+  partialPayments       PartialPayment[]
+  branchId              Int?
+  branch                Branch?              @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model PaymentOwnerData {
+  id                    Int                 @id @default(autoincrement())
+  data                  String?
+  isActive              Boolean             @default(true)
+  paymentMethodTenantId Int
+  paymentMethodTenant   PaymentMethodTenant @relation(fields: [paymentMethodTenantId], references: [id])
+  tenantId              Int?
+  tenant                Tenant?             @relation(fields: [tenantId], references: [id])
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model PaymentOwnerField {
+  id                    Int                  @id @default(autoincrement())
+  name                  String
+  hint                  String
+  type                  String?
+  options               Json?
+  isRequired            Boolean              @default(false)
+  isActive              Boolean              @default(true)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  tenant                Tenant?              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId              Int?
+  paymentMethodTenant   PaymentMethodTenant? @relation(fields: [paymentMethodTenantId], references: [id])
+  paymentMethodTenantId Int?
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+}
+
+model PaymentConfirmation {
+  id          Int                     @id @default(autoincrement())
+  type        PaymentConfirmationType
+  purchaseId  Int?
+  paymentId   Int?
+  control     String // Payment ID from webhook
+  estado      String? // Estado from XML (A = Aprobada, etc.)
+  codigo      String? // Código from XML
+  descripcion String? // Descripción from XML
+  monto       Decimal? // Monto from XML
+  factura     String? // Factura from XML
+  authid      String? // Auth ID from XML
+  referencia  String? // Referencia from XML
+  rawData     Json? // Store full XML response as JSON
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+
+  purchase Purchase? @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  payment  Payment?  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  tenant   Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId Int?
+  branch   Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  branchId Int?
+}
+
+// MegaSoft Payment Orders
+model PaymentOrder {
+  id            Int                @id @default(autoincrement())
+  userId        Int
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          PaymentOrderType
+  paymentMethod PaymentOrderMethod @default(NOT_SELECTED)
+  status        PaymentOrderStatus @default(PENDING)
+  referencia    String             @unique // MegaSoft reference number (control)
+  paymentUrl    String? // Payment URL for WebView
+  amount        Decimal // Total amount of the order in Bs (Bolívares)
+  amountUsd     Decimal? // Original amount in USD before conversion
+  exchangeRate  Decimal? // Exchange rate used for conversion (USD to Bs)
+  purchaseId    Int? // For PURCHASE type orders
+  purchase      Purchase?          @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  paymentIds    Json? // Array of payment IDs for PAYMENT or MULTIPLE_PAYMENTS types
+  factura       String? // Invoice number (for easy searching, also stored in metadata)
+  metadata      Json? // Additional metadata (nombre, tipo, cedula_rif, etc.)
+  tenantId      Int?
+  tenant        Tenant?            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branchId      Int?
+  branch        Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  control       String? // Control number for the payment order
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  payments Payment[] // Payments associated with this order
+
+  @@index([userId])
+  @@index([referencia])
+  @@index([status])
+  @@index([type])
+  @@index([factura])
+}
+
+enum PaymentOrderType {
+  PURCHASE // Payment for a purchase (initial payment)
+  PLUS_SUBSCRIPTION // Payment for Plus subscription (sets isPlusUser = true)
+  PAYMENT // Payment for a single payment
+  MULTIPLE_PAYMENTS // Payment for multiple payments at once
+}
+
+enum PaymentOrderStatus {
+  PENDING // Order created, waiting for payment
+  APPROVED // Payment approved by MegaSoft
+  REJECTED // Payment rejected by MegaSoft
+  CANCELLED // Order cancelled by user or system
+}
+
+// Generic file upload system
+model FileUpload {
+  id           Int      @id @default(autoincrement())
+  filename     String
+  originalName String
+  path         String
+  url          String
+  mimetype     String
+  size         Int
+  metadata     Json?
+  entityType   String
+  entityId     Int?
+  tenant       Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId     Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([tenantId])
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([token])
+}
+
+model TermsAndConditions {
+  id          Int      @id @default(autoincrement())
+  mainTitle   String
+  mainText    String
+  confirmText String
+  isActive    Boolean  @default(true)
+  isDeleted   Boolean? @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tenantId    Int?
+
+  branchId  Int?
+  branch    Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  purchases Purchase[]
+}
+
+model KycVerification {
+  id               Int       @id @default(autoincrement())
+  userId           Int       @unique // One verification per user
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verificationId   String?   @unique // session_id from Didit (optional for standalone)
+  isVerified       Boolean   @default(false)
+  status           String? // Status from Didit (e.g., "Approved", "In Review", "Declined")
+  metadata         Json? // Optional: store additional Didit response data if needed
+  verificationData Json?
+  verifiedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  // Document images (S3)
+  documentFrontUrl   String? // URL del documento frontal en S3
+  documentBackUrl    String? // URL del reverso del documento en S3
+  selfieUrl          String? // URL de la selfie en S3
+  documentFrontS3Key String? // Key en S3 del documento frontal
+  documentBackS3Key  String? // Key en S3 del reverso
+  selfieS3Key        String? // Key en S3 de la selfie
+
+  // Upload status tracking
+  uploadStatus            String?   @default("pending") // "pending", "partial", "complete"
+  documentFrontUploadedAt DateTime?
+  documentBackUploadedAt  DateTime?
+  selfieUploadedAt        DateTime?
+
+  // Didit API responses
+  idVerificationResult Json? // Resultado de ID Verification API
+  faceMatchResult      Json? // Resultado de Face Match API
+  idVerificationId     String? // ID de la verificación de documento de Didit
+  faceMatchId          String? // ID del face match de Didit
+
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  @@index([verificationId])
+  @@index([isVerified])
+  @@index([uploadStatus])
+}
+
+// Credit System Models
+
+model CreditConfig {
+  id Int @id @default(autoincrement())
+
+  // Global credit limits
+  defaultCreditLimit Decimal  @default(0.00) // Default credit limit for new users
+  maxCreditLimit     Decimal? // Maximum credit limit allowed
+  minCreditLimit     Decimal? @default(0.00) // Minimum credit limit
+
+  // Credit policies
+  isCreditEnabled         Boolean @default(true) // Enable/disable credit system
+  requiresKycVerification Boolean @default(false) // Require KYC before granting credit
+  autoApproveCredit       Boolean @default(false) // Auto-approve credit requests
+
+  // Interest and fees (if applicable)
+  interestRate    Decimal? @default(0.00) // Annual interest rate
+  latePaymentFee  Decimal? @default(0.00) // Fee for late payments
+  gracePeriodDays Int?     @default(0) // Days before late fees apply
+
+  // Credit terms
+  creditTermDays    Int? // Default credit term in days
+  maxCreditTermDays Int? // Maximum credit term allowed
+
+  // Payment policies
+  minimumPaymentPercentage Decimal? @default(0.00) // Minimum payment percentage (e.g., 0.10 = 10%)
+
+  // Metadata
+  metadata Json? // Additional configuration data
+  notes    String? // Admin notes
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenants   Tenant[]
+}
+
+model CreditScoreConfig {
+  id Int @id @default(autoincrement())
+  // Global configuration - only one record should exist
+  // Use findFirst or create/update pattern to maintain single global config
+
+  // Configuration name
+  name String? // Name/identifier for this configuration
+
+  // Score range configuration
+  // JSON structure: [{ min: 800, max: 1000, creditAmount: 5000, label: "Excelente" }, ...]
+  scoreRanges Json // Array of score ranges with credit amounts
+
+  // General configuration
+  isEnabled           Boolean  @default(true) // Enable/disable score-based credit assignment
+  defaultCreditAmount Decimal? @default(0.00) // Default credit for scores outside defined ranges
+
+  // Metadata
+  metadata Json? // Additional configuration data
+  notes    String? // Admin notes
+
+  // Soft delete
+  isDeleted Boolean? @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UserScore {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Score information
+  score  Int // Score value (1-1000)
+  source String? // Source of the score (e.g., "external_api", "manual", "system")
+
+  // Credit calculation info (stored for reference)
+  creditCalculated Decimal? // Credit amount that was calculated from this score
+  creditAssigned   Decimal? // Actual credit amount assigned (may differ if max limit reached)
+  scoreRange       String? // Score range used (e.g., "800-899")
+
+  // Metadata
+  metadata Json? // Additional data about the score
+  notes    String? // Notes about this score entry
+
+  // Tenant and branch
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  // Created by
+  createdById Int? // User who created this score entry (if manual)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([score])
+  @@index([createdAt])
+  @@index([tenantId])
+}
+
+model CreditTransaction {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Transaction details
+  type          CreditTransactionType
+  amount        Decimal // Positive for credit increase, negative for usage/payment
+  balanceBefore Decimal // Credit balance before transaction
+  balanceAfter  Decimal // Credit balance after transaction
+
+  // Source of credit assignment
+  source CreditTransactionSource @default(SYSTEM) // SCORE_BASED, MANUAL, or SYSTEM
+
+  // Score-based assignment fields
+  score      Int? // Score received (1-1000) when source is SCORE_BASED
+  scoreRange String? // Score range used (e.g., "800-899") when source is SCORE_BASED
+
+  // Related entities
+  purchaseId Int? // If credit was used for a purchase
+  purchase   Purchase? @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+
+  paymentId Int? // If credit was paid back via payment
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  // Description and metadata
+  description String? // Transaction description
+  reference   String? // External reference number
+  metadata    Json? // Additional transaction data
+
+  // Tenant and branch
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  // Created by
+  createdById Int? // User who created this transaction (admin/system)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([type])
+  @@index([source])
+  @@index([purchaseId])
+  @@index([paymentId])
+  @@index([createdAt])
+}
+
+enum CreditStatus {
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+  CANCELLED
+  PENDING_APPROVAL
+}
+
+enum CreditTransactionType {
+  CREDIT_GRANTED // Credit limit assigned/increased
+  CREDIT_REDUCED // Credit limit reduced
+  CREDIT_USED // Credit used for purchase
+  CREDIT_PAYMENT // Payment made to reduce credit used
+  CREDIT_REFUND // Refund that increases available credit
+  CREDIT_ADJUSTMENT // Manual adjustment by admin
+  CREDIT_EXPIRED // Credit expired
+  CREDIT_SUSPENDED // Credit suspended
+  CREDIT_REACTIVATED // Credit reactivated
+}
+
+enum CreditTransactionSource {
+  SCORE_BASED // Credit assigned automatically based on score
+  MANUAL // Credit assigned manually by admin
+  SYSTEM // Credit assigned by system (other cases)
+}
+
+// FCM Token Management
+
+model UserFcmToken {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Token information
+  token    String      @unique // FCM token
+  platform FcmPlatform @default(ANDROID) // Platform: Android, iOS, Web
+  isActive Boolean     @default(true) // Whether token is active
+
+  // Device information (optional)
+  deviceId   String? // Device identifier (can link to RegisteredDevice)
+  appVersion String? // App version when token was registered
+
+  // Usage tracking
+  lastUsedAt   DateTime? // Last time this token was used for notification
+  registeredAt DateTime  @default(now()) // When token was registered
+
+  // Optional link to RegisteredDevice
+  registeredDeviceId Int?
+  registeredDevice   RegisteredDevice? @relation(fields: [registeredDeviceId], references: [id], onDelete: SetNull)
+
+  // Tenant and branch
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  // Relations
+  notifications Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([token])
+  @@index([isActive])
+  @@index([platform])
+  @@index([registeredDeviceId])
+}
+
+enum FcmPlatform {
+  ANDROID
+  IOS
+  WEB
+}
+
+// Notification System
+model Notification {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Notification content
+  title String
+  body  String
+  data  Json? // Additional data payload
+
+  // Status and tracking
+  status NotificationStatus @default(PENDING)
+  sentAt DateTime?
+  readAt DateTime?
+
+  // Target information
+  fcmTokenId Int? // Reference to the FCM token used (if applicable)
+  fcmToken   UserFcmToken? @relation(fields: [fcmTokenId], references: [id], onDelete: SetNull)
+
+  // Error handling
+  errorMessage String? // Error message if notification failed
+  errorCode    String? // Error code from FCM (e.g., "messaging/invalid-registration-token")
+
+  // Metadata
+  notificationType String? // Type of notification (e.g., "PAYMENT_REMINDER", "PAYMENT_OVERDUE", "DEVICE_LOCK")
+  metadata         Json? // Additional metadata
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([sentAt])
+  @@index([readAt])
+  @@index([notificationType])
+  @@index([fcmTokenId])
+}
+
+enum NotificationStatus {
+  PENDING // Notification queued but not sent
+  SENT // Notification sent successfully
+  FAILED // Notification failed to send
+  DELIVERED // Notification delivered to device (if supported)
+}
+
+enum UserStatus {
+  DRAFT // Partial registration, only email required
+  REGISTERED // Complete registration with all required fields
+}
+
+// OTP Verification Model
+
+model OtpVerification {
+  id     Int   @id @default(autoincrement())
+  userId Int?  @unique // Optional - will be set during registration
+  user   User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Contact information for OTP verification
+  email String? // Email for OTP verification
+  phone String? // Phone for OTP verification
+
+  // SMS OTP fields
+  smsOtpCode       String?
+  smsOtpExpiresAt  DateTime?
+  smsOtpAttempts   Int       @default(0)
+  smsOtpSentAt     DateTime?
+  smsOtpVerifiedAt DateTime?
+
+  // Email OTP fields
+  emailOtpCode       String?
+  emailOtpExpiresAt  DateTime?
+  emailOtpAttempts   Int       @default(0)
+  emailOtpSentAt     DateTime?
+  emailOtpVerifiedAt DateTime?
+
+  // Password Reset OTP fields (separate from email verification OTP)
+  passwordResetOtpCode       String?
+  passwordResetOtpExpiresAt  DateTime?
+  passwordResetOtpAttempts   Int       @default(0)
+  passwordResetOtpSentAt     DateTime?
+  passwordResetOtpVerifiedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([email])
+  @@unique([phone])
+  @@index([userId])
+  @@index([email])
+  @@index([phone])
+}
+
+// Penalty System Models
+
+model PenaltyConfig {
+  id       Int    @id @default(autoincrement())
+  tenantId Int    @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // General configuration
+  isPenaltiesEnabled       Boolean                  @default(true) // Enable/disable penalty system
+  defaultGracePeriodDays   Int?                     @default(0) // Default grace period before penalties apply
+  maxPenaltyPercentage     Decimal? // Maximum penalty percentage allowed
+  defaultCalculationMethod PenaltyCalculationMethod @default(PERCENTAGE)
+
+  // Metadata
+  metadata Json? // Additional configuration data
+  notes    String? // Admin notes
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model PenaltyRule {
+  id       Int     @id @default(autoincrement())
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Rule information
+  name        String
+  description String?
+  ruleType    PenaltyRuleType
+  isActive    Boolean         @default(true)
+
+  // Trigger conditions
+  triggerDays Int // Days late that trigger this rule
+  minAmount   Decimal? // Minimum payment amount to apply rule
+  maxAmount   Decimal? // Maximum payment amount to apply rule
+
+  // Penalty calculation
+  calculationType  PenaltyCalculationMethod
+  penaltyAmount    Decimal // Amount or percentage
+  maxPenaltyAmount Decimal? // Maximum penalty amount (cap)
+  gracePeriodDays  Int? // Grace period specific to this rule
+
+  // Priority and conditions
+  priority   Int   @default(0) // Higher priority rules are applied first
+  conditions Json? // Additional conditions (e.g., financing type, purchase type)
+
+  // Branch specific (optional)
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  // Relations
+  penaltyApplications PenaltyApplication[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([ruleType])
+  @@index([isActive])
+  @@index([priority])
+}
+
+model PenaltyApplication {
+  id        Int     @id @default(autoincrement())
+  paymentId Int
+  payment   Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  penaltyRuleId Int?
+  penaltyRule   PenaltyRule? @relation(fields: [penaltyRuleId], references: [id], onDelete: SetNull)
+
+  // Penalty details
+  penaltyAmount  Decimal // Calculated penalty amount
+  daysLate       Int // Days late when penalty was calculated
+  originalAmount Decimal // Original payment amount before penalty
+
+  // Calculation info
+  calculationType PenaltyCalculationMethod
+  calculatedAt    DateTime                 @default(now())
+  appliedAt       DateTime? // When penalty was actually applied to payment
+
+  // Status
+  status PenaltyApplicationStatus @default(PENDING)
+
+  // Waiver/Cancellation
+  waivedAt     DateTime?
+  waivedBy     Int? // User ID who waived the penalty
+  waiverReason String?
+
+  // Tenant and branch
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([paymentId])
+  @@index([penaltyRuleId])
+  @@index([status])
+  @@index([calculatedAt])
+}
+
+enum PenaltyRuleType {
+  LATE_PAYMENT // Payment is late
+  MISSED_PAYMENT // Payment was completely missed
+  PARTIAL_PAYMENT // Payment was partial
+  OVERDUE_PAYMENT // Payment is overdue
+  CUSTOM // Custom rule type
+}
+
+enum PenaltyCalculationMethod {
+  PERCENTAGE // Percentage of payment amount
+  FIXED // Fixed amount
+  COMPOUND // Compound interest
+  DAILY // Daily penalty amount
+}
+
+enum PenaltyApplicationStatus {
+  PENDING // Penalty calculated but not yet applied
+  APPLIED // Penalty applied to payment
+  WAIVED // Penalty was waived
+  CANCELLED // Penalty was cancelled
+}
+
+enum PaymentConfirmationType {
+  PURCHASE
+  PAYMENT
+  SUBSCRIPTION
+}
+
+enum PaymentOrderMethod {
+  NOT_SELECTED
+  MEGASOFT
+  MOBILE_PAYMENT
+  BANK_TRANSFER
+  CASH
+  CUSTOM_FIELD
+}
+
+// Points System Models
+
+model PointTransaction {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Transaction details
+  type          PointTransactionType
+  points        Int // Positive for earning, negative for spending
+  balanceBefore Int // Points balance before transaction
+  balanceAfter  Int // Points balance after transaction
+
+  // Source information
+  source     PointSource @default(SYSTEM)
+  actionType String? // e.g., "PAYMENT_EARLY", "PAYMENT_ON_TIME", "HIGH_INITIAL_PAYMENT", "PURCHASE_COMPLETED"
+
+  // Related entities
+  purchaseId Int?
+  purchase   Purchase? @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+
+  paymentId Int?
+  payment   Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  rewardId Int? // If points were spent on a reward
+  reward   PointReward? @relation(fields: [rewardId], references: [id], onDelete: SetNull)
+
+  // Description and metadata
+  description String?
+  reference   String? // External reference
+  metadata    Json? // Additional transaction data
+
+  // Tenant and branch
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branchId Int?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  // Created by
+  createdById Int? // Admin who created this (if manual)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([type])
+  @@index([source])
+  @@index([actionType])
+  @@index([purchaseId])
+  @@index([paymentId])
+  @@index([createdAt])
+}
+
+model PointConfig {
+  id Int @id @default(autoincrement())
+
+  // System enabled
+  isEnabled Boolean @default(true)
+
+  // Point rules (JSON configurable)
+  rules Json? // {
+  //   "PAYMENT_EARLY": { "points": 100 },
+  //   "PAYMENT_ON_TIME": { "points": 50 },
+  //   "HIGH_INITIAL_PAYMENT": { "points": 200 },
+  //   "PURCHASE_COMPLETED": { "points": 300 }
+  // }
+
+  // Experience/Level system
+  experienceEnabled    Boolean @default(true)
+  experienceMultiplier Decimal @default(1.0) // Multiplicador para puntos de experiencia
+
+  // Expiration
+  pointsExpireAfterDays Int? // null = no expiration
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tenants   Tenant[]
+}
+
+model PointReward {
+  id       Int     @id @default(autoincrement())
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  pointsCost  Int // Puntos necesarios para canjear
+
+  // Reward type
+  type RewardType // DISCOUNT, CREDIT, PRODUCT, CASHBACK, CUSTOM
+
+  // Reward value
+  value     Decimal? // Valor del descuento/crédito/etc
+  valueType String? // "PERCENTAGE" | "FIXED_AMOUNT"
+
+  // Availability
+  isActive  Boolean @default(true)
+  stock     Int? // null = unlimited
+  stockUsed Int     @default(0)
+
+  // Validity
+  validFrom  DateTime?
+  validUntil DateTime?
+
+  // Metadata
+  imageUrl String?
+  terms    String?
+  metadata Json?
+
+  // Relations
+  redemptions PointTransaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+
+  @@index([tenantId])
+  @@index([isActive])
+  @@index([pointsCost])
+}
+
+model UserAchievement {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  achievementType String // e.g., "FIRST_PURCHASE", "PAYMENT_STREAK_30", "LOYAL_CUSTOMER"
+  title           String
+  description     String?
+  iconUrl         String?
+  pointsEarned    Int     @default(0)
+
+  // Progress tracking
+  progress    Int       @default(0) // 0-100
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+
+  // Metadata
+  metadata Json?
+
+  tenantId Int?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, achievementType])
+  @@index([userId])
+  @@index([isCompleted])
+  @@index([achievementType])
+}
+
+enum PointTransactionType {
+  POINTS_EARNED // Puntos ganados
+  POINTS_SPENT // Puntos gastados
+  POINTS_EXPIRED // Puntos expirados
+  POINTS_ADJUSTED // Ajuste manual
+  POINTS_REFUNDED // Reembolso de puntos
+}
+
+enum PointSource {
+  SYSTEM // Sistema automático
+  MANUAL // Asignación manual por admin
+  ACHIEVEMENT // Por logro completado
+  REWARD // Por canje de recompensa
+}
+
+enum RewardType {
+  DISCOUNT // Descuento en compra
+  CREDIT // Crédito adicional
+  PRODUCT // Producto gratis
+  CASHBACK // Reembolso en efectivo
+  CUSTOM // Recompensa personalizada
+}

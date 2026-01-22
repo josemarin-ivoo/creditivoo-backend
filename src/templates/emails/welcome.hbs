@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenido a Daccell</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #333; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f4f4f4; 
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background-color: #ffffff; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+        }
+        .header { 
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+        }
+        .header h1 { 
+            margin: 0; 
+            font-size: 28px; 
+        }
+        .content { 
+            padding: 30px; 
+        }
+        .button { 
+            display: inline-block; 
+            background: #28a745; 
+            color: white; 
+            padding: 15px 30px; 
+            text-decoration: none; 
+            border-radius: 5px; 
+            margin: 20px 0; 
+            font-weight: bold; 
+            transition: background-color 0.3s; 
+        }
+        .button:hover { 
+            background: #218838; 
+        }
+        .steps { 
+            background: #f8f9fa; 
+            padding: 20px; 
+            border-radius: 5px; 
+            margin: 20px 0; 
+        }
+        .steps ul { 
+            margin: 15px 0; 
+            padding-left: 20px; 
+        }
+        .steps li { 
+            margin: 10px 0; 
+            padding: 8px 0; 
+        }
+        .features { 
+            background: #e7f3ff; 
+            padding: 20px; 
+            border-radius: 5px; 
+            margin: 20px 0; 
+        }
+        .features h3 { 
+            color: #0056b3; 
+            margin-top: 0; 
+        }
+        .footer { 
+            text-align: center; 
+            margin-top: 30px; 
+            color: #666; 
+            font-size: 14px; 
+            padding: 20px; 
+            background-color: #f8f9fa; 
+        }
+        @media only screen and (max-width: 600px) {
+            .container { 
+                margin: 10px; 
+            }
+            .header, .content { 
+                padding: 20px; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 ¡Bienvenido a Daccell!</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Hola {{customerName}},</h2>
+            <p>¡Gracias por elegir nuestros servicios! Su cuenta ha sido creada exitosamente.</p>
+            
+            <p>Para comenzar a usar nuestros servicios, puede acceder a su cuenta:</p>
+            
+            <div style="text-align: center;">
+                <a href="{{loginUrl}}" class="button">
+                    🚀 Acceder a Mi Cuenta
+                </a>
+            </div>
+            
+            <div class="steps">
+                <h3>📋 Próximos pasos:</h3>
+                <ul>
+                    <li>📱 <strong>Descargue nuestra aplicación móvil</strong> desde Google Play Store</li>
+                    <li>💳 <strong>Configure sus métodos de pago</strong> para facilitar futuras transacciones</li>
+                    <li>📞 <strong>Configure sus dispositivos</strong> siguiendo las instrucciones en la app</li>
+                    <li>🔔 <strong>Active las notificaciones</strong> para recibir recordatorios importantes</li>
+                </ul>
+            </div>
+            
+            <div class="features">
+                <h3>✨ Características de su cuenta:</h3>
+                <ul>
+                    <li>🔒 <strong>Seguridad avanzada:</strong> Protección de datos y transacciones seguras</li>
+                    <li>📊 <strong>Panel de control:</strong> Monitoreo en tiempo real de sus dispositivos</li>
+                    <li>💬 <strong>Soporte 24/7:</strong> Asistencia técnica disponible cuando la necesite</li>
+                    <li>📈 <strong>Reportes detallados:</strong> Informes completos de uso y pagos</li>
+                </ul>
+            </div>
+            
+            <p>Si tiene alguna pregunta o necesita ayuda para configurar su cuenta, no dude en contactarnos.</p>
+        </div>
+        
+        <div class="footer">
+            <p>Atentamente,<br><strong>El equipo de Daccell</strong></p>
+            <p>¡Estamos aquí para ayudarle!</p>
+            <p>📧 soporte@daccell.com | 📞 +58 123-456-7890</p>
+        </div>
+    </div>
+</body>
+</html> 

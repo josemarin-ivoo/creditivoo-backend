@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Tenant" ADD COLUMN     "allowedDevices" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "inUseDevices" INTEGER NOT NULL DEFAULT 0;

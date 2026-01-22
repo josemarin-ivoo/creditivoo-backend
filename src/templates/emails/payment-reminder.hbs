@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recordatorio de Pago</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #333; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f4f4f4; 
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background-color: #ffffff; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+        }
+        .header { 
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); 
+            color: white; 
+            padding: 30px; 
+            text-align: center; 
+        }
+        .header h1 { 
+            margin: 0; 
+            font-size: 28px; 
+        }
+        .content { 
+            padding: 30px; 
+        }
+        .highlight { 
+            background: #fff3cd; 
+            border-left: 4px solid #ffc107; 
+            padding: 20px; 
+            margin: 20px 0; 
+            border-radius: 5px; 
+        }
+        .amount { 
+            font-size: 24px; 
+            font-weight: bold; 
+            color: #dc3545; 
+        }
+        .payment-details { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 5px; 
+            margin: 15px 0; 
+        }
+        .payment-details p { 
+            margin: 8px 0; 
+        }
+        .payment-options { 
+            background: #e7f3ff; 
+            padding: 15px; 
+            border-radius: 5px; 
+            margin: 20px 0; 
+        }
+        .payment-options ul { 
+            margin: 10px 0; 
+            padding-left: 20px; 
+        }
+        .footer { 
+            text-align: center; 
+            margin-top: 30px; 
+            color: #666; 
+            font-size: 14px; 
+            padding: 20px; 
+            background-color: #f8f9fa; 
+        }
+        @media only screen and (max-width: 600px) {
+            .container { 
+                margin: 10px; 
+            }
+            .header, .content { 
+                padding: 20px; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Recordatorio de Pago</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Estimado/a {{customerName}},</h2>
+            <p>Le recordamos que tiene un pago pendiente que vence el <strong>{{dueDate}}</strong>.</p>
+            
+            <div class="highlight">
+                <h3>Detalles del Pago:</h3>
+                <div class="payment-details">
+                    <p><strong>Fecha de Pago:</strong> {{paymentDate}}</p>
+                    <p><strong>Monto:</strong> <span class="amount">{{amount}}</span></p>
+                    <p><strong>Fecha de Vencimiento:</strong> {{dueDate}}</p>
+                </div>
+            </div>
+            
+            <p>Para evitar la suspensión del servicio, le recomendamos realizar el pago a la brevedad posible.</p>
+            
+            <div class="payment-options">
+                <p><strong>Opciones de Pago:</strong></p>
+                <ul>
+                    <li>📱 A través de nuestra aplicación móvil</li>
+                    <li>🏢 En nuestras oficinas</li>
+                    <li>💳 Transferencia bancaria</li>
+                    <li>🏦 Pago en efectivo</li>
+                </ul>
+            </div>
+            
+            <p>Agradecemos su puntualidad y preferencia.</p>
+        </div>
+        
+        <div class="footer">
+            <p>Atentamente,<br><strong>Daccell</strong></p>
+            <p>Para consultas, contáctenos al número de soporte.</p>
+        </div>
+    </div>
+</body>
+</html> 
